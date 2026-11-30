@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUREON Academy | Statistika SMP: The Golden Trials</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Konfigurasi Tailwind (dimuat SETELAH script Tailwind CDN) -->
+    <script src="js/tailwind-config.js"></script>
+
+    <!-- KaTeX CSS & JS for Precision Math Formulas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Chart.js for Data Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,800;1,900&display=swap" rel="stylesheet">
+
+    <!-- Style kustom -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/chat.css">
+</head>
+<body class="antialiased locked selection:bg-green-500 selection:text-black">
+
+    <!-- BACKGROUND TAMBAHAN: FOTO + VEIL + CONSTELLATION CANVAS -->
+    <div class="bg-photo" aria-hidden="true"></div>
+    <div class="bg-photo-veil" aria-hidden="true"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- ================= HALAMAN LOGIN (AUREON) ================= -->
+    <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+    <div id="loginGate" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+        <div class="lg-bar" style="left:8%;top:12%;width:64%"></div>
+        <div class="lg-bar" style="left:14%;top:24%;width:70%;animation-delay:-3s"></div>
+        <div class="lg-diamond" style="left:9%;top:34%"></div>
+        <div class="lg-diamond" style="right:12%;top:20%;animation-direction:reverse"></div>
+        <div class="lg-diamond" style="left:30%;bottom:10%;width:26px;height:26px"></div>
+        <div class="lg-axes" aria-hidden="true"><span style="left:-26px;top:-4px">y</span><span style="right:-4px;bottom:-26px">x</span>
+            <i style="left:18%;bottom:20%"></i><i style="left:36%;bottom:34%;animation-delay:-.6s"></i><i style="left:54%;bottom:52%;animation-delay:-1.2s"></i><i style="left:72%;bottom:66%;animation-delay:-1.8s"></i><i style="left:88%;bottom:84%;animation-delay:-2.4s"></i></div>
+        <div class="login-card">
+            <div class="lg-tag" id="loginTitle">LOG IN</div>
+            <div class="lg-banner"><img data-a="face" alt="Aureon, maskot AUREON Academy"></div>
+            <form onsubmit="doLogin(event)">
+                <label class="lg-lbl" for="loginName">NAMA LENGKAP</label>
+                <input id="loginName" type="text" required autocomplete="name" placeholder="Contoh: Ahmad Fauzi" class="sp-input">
+                <label class="lg-lbl" for="loginClass">KELAS</label>
+                <select id="loginClass" required class="sp-input">
+                    <option value="">-- Pilih Kelas --</option>
+                    <option value="Kelas 8A">Kelas 8A</option>
+                    <option value="Kelas 8B">Kelas 8B</option>
+                    <option value="Kelas 8C">Kelas 8C</option>
+                    <option value="Kelas 8D">Kelas 8D</option>
+                    <option value="Kelas 8E">Kelas 8E</option>
+                </select>
+                <div class="lg-guide">Pemandumu: AUREON</div>
+                <button type="submit" class="lg-go">MASUK <i class="fa-solid fa-caret-right"></i></button><button type="button" onclick="guestLogin()" class="lg-guest">Masuk sebagai Tamu</button>
+            </form>
+            <p class="lg-note">Namamu dipakai untuk menyimpan skor di perangkat ini. Tidak perlu kata sandi.</p>
+        </div>
+    </div>
+
+    <!-- ================= TOP BAR ================= -->
+    <header class="sticky top-0 z-40 w-full">
+        <div class="sp-top">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3 flex-wrap">
+                <a href="#home" class="flex items-center gap-3 min-w-0">
+                    <span class="brand-mark">A</span>
+                    <span class="brand text-lg truncate">AUREON<b> Academy</b></span>
+                </a>
+                <nav class="nav-tabs" id="navTabs" aria-label="Menu utama">
+                    <a href="#belajar" data-n="belajar">Belajar</a>
+                    <a href="#game" data-n="game">Game</a>
+                    <a href="#lat" data-n="lat">Latihan</a>
+                    <a href="#lab" data-n="lab">Lab</a>
+                    <a href="#profil" data-n="profil">Progres</a>
+                </nav>
+                <div class="flex items-center gap-3">
+                    <button type="button" class="top-ico" id="searchBtn" aria-label="Cari materi (Ctrl+K)" title="Cari (Ctrl+K)"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <a href="#profil" class="game-chip" id="gameChip" aria-label="Profil, XP dan streak"><i class="fa-solid fa-fire"></i><b id="gStreak">1</b><span class="gl">&bull; Lv <b id="gLv">1</b></span></a>
+                    <a href="#m/kuis" class="sp-pill-white hidden sm:inline-block">Battle Arena</a>
+                    <div class="relative">
+                        <button id="avatarBtn" class="avatar" onclick="toggleAvatarMenu(event)" aria-label="Akun">A</button>
+                        <div id="avatarMenu" class="avatar-menu">
+                            <div class="who"><span id="menuName">Tamu</span><br><span id="menuClass"></span></div>
+                            <button onclick="location.hash='#profil'"><i class="fa-solid fa-user mr-2"></i>Progres &amp; Lencana</button>
+                            <button onclick="doLogout()"><i class="fa-solid fa-right-from-bracket mr-2"></i>Keluar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <a class="hud" id="hud" href="#profil" aria-label="Status AUREON Rank">
+        <div class="av"><img data-a="face" alt=""><em>LV <span id="hudLv">1</span></em></div>
+        <div style="min-width:0;flex:1">
+            <div class="nm" id="hudName">Tamu</div>
+            <div class="rk" id="hudRank">/ INITIATE</div>
+            <div class="bars">
+                <span class="t xp">XP</span><span class="bar x"><i id="hudXpBar" style="width:0%"></i></span><span id="hudXpTx">0/50</span>
+                <span class="t sp">SP</span><span class="bar s"><i id="hudSpBar" style="width:0%"></i></span><span id="hudSpTx">0/10</span>
+            </div>
+        </div>
+    </a>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- ================= BERANDA ================= -->
+        <section id="home" class="space-y-10">
+            <div class="stage">
+                <div class="stage-art" aria-hidden="true">
+                    <div class="halo"></div><div class="ring r1"></div><div class="ring r2"></div>
+                    <span class="orb" style="left:8%;top:14%;font-size:2.4rem">&pi;</span>
+                    <span class="orb" style="left:70%;top:10%;font-size:2rem;animation-delay:-2s">&Sigma;</span>
+                    <span class="orb" style="left:12%;top:62%;font-size:1.6rem;animation-delay:-3s">x&#772;</span>
+                    <span class="orb" style="left:76%;top:58%;font-size:1.5rem;animation-delay:-1s">Q&#8321;</span>
+                    <span class="spark" style="left:30%;top:20%"></span><span class="spark" style="left:62%;top:30%;animation-delay:-1s"></span><span class="spark" style="left:22%;top:50%;animation-delay:-2s"></span><span class="spark" style="left:80%;top:44%;animation-delay:-.5s"></span><span class="spark" style="left:48%;top:8%;animation-delay:-1.6s"></span>
+                    <img class="hero-aureon" data-a="full" alt="Aureon">
+                    <div class="art-tag"><small>MASKOT</small><b>AUREON</b></div>
+                </div>
+                <div class="menu-side">
+                    <div class="greet"><span class="eq" aria-hidden="true"><span></span><span></span><span></span></span><span id="greeting">Selamat datang</span></div>
+                    <div class="menu-list" id="menuList" role="menu">
+                        <a class="m-item sel" role="menuitem" href="#belajar" data-i="0">Belajar</a>
+                        <a class="m-item" role="menuitem" href="#game" data-i="1">Game</a>
+                        <a class="m-item" role="menuitem" href="#lat" data-i="2">Latihan</a>
+                        <a class="m-item" role="menuitem" href="#lab" data-i="3">Lab</a>
+                        <a class="m-item" role="menuitem" href="#profil" data-i="4">Progres</a>
+                    </div>
+                    <p class="intro-line">AUREON Academy: modul pembelajaran Matematika interaktif SMP. Konsep pengertian data, diagram grafik, ukuran pemusatan &amp; penyebaran, simulator hitung otomatis, dan Battle Arena dengan sertifikat digital.</p>
+                </div>
+                <div class="cmd" id="cmdBox"><b id="cmdT">Konsep, cara hitung, dan contoh lengkap</b><small>COMMAND</small></div>
+            </div>
+            <div id="homeQuick" class="quick-grid"></div>
+            <div id="daftar-materi"><div class="cover-grid" id="coverGrid"></div><span id="shelfCount"></span></div>
+        </section>
+
+        <section id="v-belajar" class="space-y-8"><div class="hubwrap" id="rootBelajar"></div></section>
+        <section id="v-game" class="space-y-8"><div class="hubwrap" id="rootGame"></div></section>
+        <section id="v-lat" class="space-y-8"><div class="hubwrap" id="rootLat"></div></section>
+        <section id="v-lab" class="space-y-8"><div class="hubwrap" id="rootLab"></div></section>
+
+
+<!-- ================= BAB 1: PENGERTIAN DASAR STATISTIKA ================= -->
+        <section id="pengertian" class="scroll-mt-24 space-y-8">
+            <div class="flex items-center gap-5 border-b border-white/15 pb-5">
+                <div class="chap-num font-mono">
+                    01
+                </div>
+                <div>
+                    <h2 class="text-3xl sm:text-4xl font-semibold text-white tracking-tight">Pengertian Dasar Statistika</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Memahami konsep ilmu statistik, jenis data, serta perbandingan sampel vs populasi.</p>
+                </div>
+            </div>
+
+            <!-- Kartu Pengertian & Data -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl relative overflow-hidden hover:border-indigo-500/40 transition flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center mb-6 text-xl">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Apa itu Statistika?</h3>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            <strong class="text-indigo-400">Statistika</strong> adalah ilmu matematika yang mempelajari tahapan sistematis meliputi:
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-6 text-center">
+                        <div class="p-2.5 rounded-xl bg-indigo-950/60 border border-indigo-800/40 text-xs font-semibold text-indigo-200">1. Pengumpulan</div>
+                        <div class="p-2.5 rounded-xl bg-indigo-950/60 border border-indigo-800/40 text-xs font-semibold text-indigo-200">2. Penyusunan</div>
+                        <div class="p-2.5 rounded-xl bg-indigo-950/60 border border-indigo-800/40 text-xs font-semibold text-indigo-200">3. Penyajian</div>
+                        <div class="p-2.5 rounded-xl bg-indigo-950/60 border border-indigo-800/40 text-xs font-semibold text-indigo-200">4. Penarikan Kesimpulan</div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl relative overflow-hidden hover:border-cyan-500/40 transition flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center mb-6 text-xl">
+                            <i class="fa-solid fa-database"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Data vs Datum</h3>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            <strong class="text-cyan-400">Data</strong> adalah kumpulan informasi fakta dari hasil pengamatan. 
+                            Sedangkan satu fakta tunggal dari data tersebut dinamakan <strong class="text-cyan-300">Datum</strong>.
+                        </p>
+                    </div>
+                    <div class="mt-6 p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-400">
+                        💡 <em>Contoh:</em> Nilai Budi = 85 (Datum). Kumpulan Nilai 5 Siswa = [75, 80, 85, 90, 95] (Data).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Klasifikasi Jenis Data -->
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl">
+                <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-3">
+                    <i class="fa-solid fa-shapes text-yellow-400"></i> Jenis-Jenis Data
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-6 rounded-2xl bg-indigo-950/40 border border-indigo-500/30 space-y-3">
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+                            DATA KUANTITATIF (NUMERIK)
+                        </span>
+                        <h4 class="text-lg font-bold text-white">Berupa Angka atau Ukuran</h4>
+                        <p class="text-slate-400 text-xs sm:text-sm">Data yang dapat dihitung atau diukur dengan angka matematis nyata.</p>
+                        <div class="p-3 rounded-xl bg-slate-900/80 text-xs font-mono text-indigo-300 space-y-1 border border-slate-800">
+                            <div>• Nilai Matematika (75, 80, 95)</div>
+                            <div>• Berat Badan (48 kg, 52 kg)</div>
+                            <div>• Jumlah Siswa (32 Orang)</div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 space-y-3">
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                            DATA KUALITATIF (KATEGORI)
+                        </span>
+                        <h4 class="text-lg font-bold text-white">Berupa Sifat atau Kategori</h4>
+                        <p class="text-slate-400 text-xs sm:text-sm">Data berupa mutu, kategori verbal, atau karakteristik non-angka.</p>
+                        <div class="p-3 rounded-xl bg-slate-900/80 text-xs font-mono text-emerald-300 space-y-1 border border-slate-800">
+                            <div>• Warna Favorit (Biru, Merah, Hijau)</div>
+                            <div>• Hobby (Futsal, Berenang, Membaca)</div>
+                            <div>• Tingkat Kepuasan (Sangat Baik, Cukup)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Populasi vs Sampel -->
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl">
+                <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-3">
+                    <i class="fa-solid fa-users-rectangle text-violet-400"></i> Populasi & Sampel
+                </h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div class="space-y-4">
+                        <div class="p-5 rounded-2xl bg-slate-900/80 border border-indigo-500/30">
+                            <h4 class="text-lg font-bold text-indigo-400 mb-1">Populasi</h4>
+                            <p class="text-xs sm:text-sm text-slate-300">
+                                Total keseluruhan objek atau individu yang menjadi sasaran pengamatan.
+                            </p>
+                            <div class="mt-2 text-xs text-indigo-300 font-semibold">Contoh: Seluruh Siswa SMPN 1 (900 Siswa).</div>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-slate-900/80 border border-cyan-500/30">
+                            <h4 class="text-lg font-bold text-cyan-400 mb-1">Sampel</h4>
+                            <p class="text-xs sm:text-sm text-slate-300">
+                                Sebagian objek dari populasi yang diambil secara representatif untuk diteliti.
+                            </p>
+                            <div class="mt-2 text-xs text-cyan-300 font-semibold">Contoh: 30 Siswa acak dari Kelas 8A.</div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 text-center space-y-4">
+                        <div class="text-5xl">🍲 🥄</div>
+                        <h4 class="text-sm font-bold text-slate-200">Analogi Cicip Kuah Sup</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed max-w-sm mx-auto">
+                            Untuk mengetahui rasa 1 panci sup (<strong class="text-indigo-400">Populasi</strong>), kamu cukup mencicipi 1 sendok kuah sup (<strong class="text-cyan-400">Sampel</strong>).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= BAB 2: PENYAJIAN DATA ================= -->
+        <section id="penyajian" class="scroll-mt-24 space-y-8">
+            <div class="flex items-center gap-5 border-b border-white/15 pb-5">
+                <div class="chap-num font-mono">
+                    02
+                </div>
+                <div>
+                    <h2 class="text-3xl sm:text-4xl font-semibold text-white tracking-tight">Penyajian Data</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Metode visualisasi data: Tabel Frekuensi, Diagram Batang, Garis, Lingkaran, dan Piktogram.</p>
+                </div>
+            </div>
+
+            <!-- Visual Charts Dashboard -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Diagram Batang -->
+                <div class="glass-panel p-6 rounded-3xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-white text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-chart-bar text-indigo-400"></i> Diagram Batang
+                        </h3>
+                        <span class="text-xs font-mono text-slate-400">Komparasi Data</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Menyajikan data menggunakan persegi panjang terpisah untuk membandingkan kategori.</p>
+                    <div class="h-64 relative w-full">
+                        <canvas id="barChartCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Diagram Garis -->
+                <div class="glass-panel p-6 rounded-3xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-white text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-emerald-400"></i> Diagram Garis
+                        </h3>
+                        <span class="text-xs font-mono text-slate-400">Perkembangan Berkelanjutan</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Cocok untuk memperlihatkan perubahan kontinu dari waktu ke waktu.</p>
+                    <div class="h-64 relative w-full">
+                        <canvas id="lineChartCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Diagram Lingkaran -->
+                <div class="glass-panel p-6 rounded-3xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-white text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-violet-400"></i> Diagram Lingkaran
+                        </h3>
+                        <span class="text-xs font-mono text-slate-400">Juring Persen (%) & Sudut (°)</span>
+                    </div>
+                    <!-- Anti-Overflow Math Wrapper -->
+                    <div class="math-container">
+                        $$\text{Sudut Juring} = \frac{\text{Frekuensi Data}}{\text{Total Data}} \times 360^\circ$$
+                    </div>
+                    <div class="h-64 relative w-full flex justify-center">
+                        <canvas id="pieChartCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Piktogram Visual -->
+                <div class="glass-panel p-6 rounded-3xl space-y-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-bold text-white text-lg flex items-center gap-2">
+                                <i class="fa-solid fa-icons text-amber-400"></i> Piktogram (Diagram Gambar)
+                            </h3>
+                            <span class="text-xs font-mono text-slate-400">Simbol Grafik</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-4">Menggunakan simbol atau gambar yang mewakili sejumlah unit data tertentu.</p>
+                        
+                        <div class="space-y-3 bg-slate-900/90 p-4 rounded-2xl border border-slate-800 text-xs sm:text-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-slate-300">Kelas 8A</span>
+                                <div class="text-base sm:text-lg">📚 📚 📚 📚 📚 <span class="text-xs text-indigo-400 font-bold ml-1">(25 Buku)</span></div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-slate-300">Kelas 8B</span>
+                                <div class="text-base sm:text-lg">📚 📚 📚 📚 <span class="text-xs text-indigo-400 font-bold ml-1">(20 Buku)</span></div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-slate-300">Kelas 8C</span>
+                                <div class="text-base sm:text-lg">📚 📚 📚 📚 📚 📚 <span class="text-xs text-indigo-400 font-bold ml-1">(30 Buku)</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-300 font-semibold text-center">
+                        💡 Keterangan: 1 Simbol 📚 mewakili 5 Eksemplar Buku.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= BAB 3: UKURAN PEMUSATAN DATA ================= -->
+        <section id="pemusatan" class="scroll-mt-24 space-y-8">
+            <div class="flex items-center gap-5 border-b border-white/15 pb-5">
+                <div class="chap-num font-mono">
+                    03
+                </div>
+                <div>
+                    <h2 class="text-3xl sm:text-4xl font-semibold text-white tracking-tight">Ukuran Pemusatan Data</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Mencari gambaran nilai pusat sekumpulan data: Mean, Median, dan Modus.</p>
+                </div>
+            </div>
+
+            <!-- Grid 3 Penjelasan Rumus Pemusatan -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Mean -->
+                <div class="glass-panel p-6 rounded-3xl border hover:border-indigo-500/40 transition">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-black text-lg mb-4">
+                        $\bar{x}$
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Mean (Rata-rata)</h3>
+                    <p class="text-xs text-slate-400 mb-4">Jumlah seluruh nilai data dibagi dengan banyaknya data ($n$).</p>
+                    <div class="math-container bg-slate-900/90 p-3 rounded-2xl text-center text-sm font-mono text-indigo-300 border border-slate-800">
+                        $$\bar{x} = \frac{\sum x}{n} = \frac{x_1 + x_2 + \dots + x_n}{n}$$
+                    </div>
+                </div>
+
+                <!-- Median -->
+                <div class="glass-panel p-6 rounded-3xl border hover:border-teal-500/40 transition">
+                    <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center font-bold text-lg mb-4">
+                        $Me$
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Median (Nilai Tengah)</h3>
+                    <p class="text-xs text-slate-400 mb-4">Nilai tengah dari sekumpulan data setelah **diurutkan dari terkecil**.</p>
+                    <div class="math-container bg-slate-900/90 p-3 rounded-2xl text-xs space-y-2 text-teal-300 border border-slate-800">
+                        <div>• $n$ Ganjil: $\text{Nilai tepat di tengah}$</div>
+                        <div>• $n$ Genap: $\frac{\text{Dua nilai tengah}}{2}$</div>
+                    </div>
+                </div>
+
+                <!-- Modus -->
+                <div class="glass-panel p-6 rounded-3xl border hover:border-amber-500/40 transition">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-lg mb-4">
+                        $Mo$
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Modus (Sering Muncul)</h3>
+                    <p class="text-xs text-slate-400 mb-4">Nilai data yang mempunyai frekuensi kemunculan paling tinggi.</p>
+                    <div class="math-container bg-slate-900/90 p-3 rounded-2xl text-xs space-y-1 text-amber-300 border border-slate-800">
+                        <div>• Unimodal (1 Modus)</div>
+                        <div>• Bimodal (2 Modus)</div>
+                        <div>• Multimodal (>2 Modus)</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= BAB 4: UKURAN PENYEBARAN DATA ================= -->
+        <section id="penyebaran" class="scroll-mt-24 space-y-8">
+            <div class="flex items-center gap-5 border-b border-white/15 pb-5">
+                <div class="chap-num font-mono">
+                    04
+                </div>
+                <div>
+                    <h2 class="text-3xl sm:text-4xl font-semibold text-white tracking-tight">Ukuran Penyebaran Data</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Jangkauan (Range), Kuartil ($Q_1, Q_2, Q_3$), dan Jangkauan Interkuartil ($\text{IQR}$).</p>
+                </div>
+            </div>
+
+            <!-- Cards Jangkauan & Kuartil -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Range -->
+                <div class="glass-panel p-6 rounded-3xl border border-slate-800">
+                    <h3 class="font-bold text-white text-base mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-arrows-left-right text-indigo-400"></i> Jangkauan (Range)
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-3">Selisih data terbesar dengan data terkecil.</p>
+                    <div class="math-container bg-slate-900/90 p-3 rounded-2xl text-center font-mono text-sm text-indigo-300 border border-slate-800">
+                        $$R = x_{\max} - x_{\min}$$
+                    </div>
+                </div>
+
+                <!-- Kuartil -->
+                <div class="glass-panel p-6 rounded-3xl border border-slate-800">
+                    <h3 class="font-bold text-white text-base mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-emerald-400"></i> Kuartil ($Q_1, Q_2, Q_3$)
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-3">Membagi data terurut menjadi 4 bagian sama banyak.</p>
+                    <div class="math-container bg-slate-900/90 p-3 rounded-2xl text-xs text-emerald-300 space-y-1 border border-slate-800">
+                        <div>• $Q_1$ = Kuartil Bawah</div>
+                        <div>• $Q_2$ = Median (Kuartil Tengah)</div>
+                        <div>• $Q_3$ = Kuartil Atas</div>
+                    </div>
+                </div>
+
+                <!-- IQR -->
+                <div class="glass-panel p-6 rounded-3xl border border-slate-800">
+                    <h3 class="font-bold text-white text-base mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-arrows-split-up-and-left text-amber-400"></i> Jangkauan Interkuartil
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-3">Selisih antara Kuartil Atas ($Q_3$) dan Kuartil Bawah ($Q_1$).</p>
+                    <div class="math-container bg-slate-900/90 p-3 rounded-2xl text-center font-mono text-sm text-amber-300 border border-slate-800">
+                        $$\text{IQR} = Q_3 - Q_1$$
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step by Step Example -->
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">LOKASI RUMUS MATEMATIS RAPI</span>
+                <h4 class="text-base sm:text-lg font-bold text-white mt-3 mb-4">
+                    Contoh: Data nilai ujian: 6, 4, 8, 7, 9, 5, 7. Tentukan Kuartil $Q_1, Q_2, Q_3$ dan $\text{IQR}$!
+                </h4>
+
+                <div class="p-5 rounded-2xl bg-slate-900/90 text-xs sm:text-sm text-slate-300 space-y-3 font-sans border border-slate-800">
+                    <div>1. <strong>Urutkan Data Terlebih Dahulu:</strong> <span class="font-mono text-yellow-400">4, 5, 6, 7, 7, 8, 9</span> ($n=7$, ganjil).</div>
+                    <div>2. <strong>Median ($Q_2$):</strong> Nilai tepat di tengah (data ke-4) $\rightarrow$ <strong class="text-emerald-400">$Q_2 = 7$</strong>.</div>
+                    <div>3. <strong>Kuartil Bawah ($Q_1$):</strong> Nilai tengah dari kelompok kiri (4, 5, 6) $\rightarrow$ <strong class="text-indigo-400">$Q_1 = 5$</strong>.</div>
+                    <div>4. <strong>Kuartil Atas ($Q_3$):</strong> Nilai tengah dari kelompok kanan (7, 8, 9) $\rightarrow$ <strong class="text-amber-400">$Q_3 = 8$</strong>.</div>
+                    <div class="math-container">
+                        5. <strong>Jangkauan Interkuartil ($\text{IQR}$):</strong> $$\text{IQR} = Q_3 - Q_1 = 8 - 5 = 3$$
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= BAB 5: SIMULATOR & KALKULATOR ================= -->
+        <section id="simulator" class="scroll-mt-24 space-y-8">
+            <div class="flex items-center gap-5 border-b border-white/15 pb-5">
+                <div class="chap-num font-mono">
+                    05
+                </div>
+                <div>
+                    <h2 class="text-3xl sm:text-4xl font-semibold text-white tracking-tight">Simulator Statistika Real-time</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Otomatiskan perhitungan Mean, Median, Modus, Range, dan Kuartil dari data buatanmu sendiri!</p>
+                </div>
+            </div>
+
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-indigo-500/30 relative overflow-hidden">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-indigo-300 mb-2">INPUT DERET ANGKA (PISAHKAN DENGAN KOMA):</label>
+                        <input type="text" id="simInput" value="70, 85, 90, 75, 80, 85, 95" 
+                            class="w-full px-5 py-3.5 rounded-2xl bg-slate-900 text-white font-mono border border-slate-700 focus:outline-none focus:border-indigo-500 transition text-sm">
+                    </div>
+
+                    <button onclick="runSimulator()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider transition shadow-lg glow-effect">
+                        <i class="fa-solid fa-bolt mr-2"></i> Hitung Data Sekarang
+                    </button>
+                </div>
+
+                <!-- Output Cards Grid -->
+                <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 col-span-2 sm:col-span-4">
+                        <span class="text-xs font-semibold text-slate-400 block mb-1">Data Terurut ($x_1 \le x_2 \dots \le x_n$)</span>
+                        <div class="math-container">
+                            <span id="simSorted" class="text-xs sm:text-sm font-mono font-bold text-yellow-400">-</span>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <span class="text-xs font-semibold text-slate-400 block mb-1">Mean ($\bar{x}$)</span>
+                        <span id="simMean" class="text-xl font-black text-indigo-400">-</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <span class="text-xs font-semibold text-slate-400 block mb-1">Median ($Me$)</span>
+                        <span id="simMedian" class="text-xl font-black text-emerald-400">-</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <span class="text-xs font-semibold text-slate-400 block mb-1">Modus ($Mo$)</span>
+                        <span id="simModus" class="text-xl font-black text-amber-400">-</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <span class="text-xs font-semibold text-slate-400 block mb-1">Range ($R$)</span>
+                        <span id="simRange" class="text-xl font-black text-cyan-400">-</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- ================= LATIHAN ACAK ================= -->
+        <section id="latihan" class="scroll-mt-24 space-y-8">
+            <div class="orig-head"></div>
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl" id="practiceRoot"></div>
+        </section>
+
+        <!-- ================= PROFIL ================= -->
+        <section id="profil" class="space-y-8"><div id="profilRoot"></div></section>
+
+        <!-- ================= BAB 6: EVALUASI KUIS INTERAKTIF ================= -->
+        <section id="kuis" class="scroll-mt-24 space-y-8">
+            <div class="flex items-center gap-5 border-b border-white/15 pb-5">
+                <div class="chap-num font-mono">
+                    06
+                </div>
+                <div>
+                    <h2 class="text-3xl sm:text-4xl font-semibold text-white tracking-tight">Battle Arena: Evaluasi Kuis Interaktif</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Lengkapi identitas diri, selesaikan soal cerita, dan dapatkan Sertifikat Evaluasi Digital!</p>
+                </div>
+            </div>
+
+            <!-- KUIS MAIN CONTAINER -->
+            <div class="glass-panel p-6 sm:p-10 rounded-3xl border border-indigo-500/30 relative">
+
+                <!-- STEP 1: FORM INPUT IDENTITAS SISWA -->
+                <div id="quizIdentityStep" class="max-w-md mx-auto space-y-6 text-center py-6">
+                    <div class="w-16 h-16 rounded-2xl gradient-bg flex items-center justify-center text-white text-3xl mx-auto shadow-lg glow-effect">
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-black text-white">Identitas Peserta Ujian</h3>
+                        <p class="text-xs text-slate-400 mt-1">Masukkan nama lengkap & kelas untuk membuka soal kuis evaluasi.</p>
+                    </div>
+
+                    <form onsubmit="startQuiz(event)" class="space-y-4 text-left">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1">NAMA LENGKAP SISWA:</label>
+                            <input type="text" id="studentName" required placeholder="Contoh: Ahmad Fauzi" 
+                                class="w-full px-4 py-3 rounded-xl bg-slate-900 text-white border border-slate-700 text-sm focus:outline-none focus:border-indigo-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1">KELAS SMP:</label>
+                            <select id="studentClass" required class="w-full px-4 py-3 rounded-xl bg-slate-900 text-white border border-slate-700 text-sm focus:outline-none focus:border-indigo-500 transition">
+                                <option value="">-- Pilih Kelas --</option>
+                                <option value="Kelas 8A">Kelas 8A</option>
+                                <option value="Kelas 8B">Kelas 8B</option>
+                                <option value="Kelas 8C">Kelas 8C</option>
+                                <option value="Kelas 8D">Kelas 8D</option>
+                                <option value="Kelas 8E">Kelas 8E</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 rounded-xl text-white font-extrabold text-sm gradient-bg hover:opacity-95 transition shadow-lg glow-effect">
+                            Mulai Kerjakan Ujian <i class="fa-solid fa-play ml-2"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- STEP 2: ACTIVE KUIS QUESTION CARD (Hidden Initially) -->
+                <div id="quizActiveStep" class="hidden space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800">
+                        <div class="text-xs text-slate-400 font-bold">
+                            PESERTA: <span id="displayStudentInfo" class="text-indigo-400"></span>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs font-bold">
+                            <span id="quizProgress" class="text-slate-300">Soal 1 dari 6</span>
+                            <span id="quizScore" class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Skor: 0</span>
+                        </div>
+                    </div>
+
+                    <div id="quizQuestionBox" class="space-y-6">
+                        <h3 id="quizQuestionText" class="text-base sm:text-xl font-bold text-white leading-relaxed break-words">
+                            Loading Soal...
+                        </h3>
+
+                        <div id="quizOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Options rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Step Explanation Box (Shown when wrong) -->
+                    <div id="quizExplanationBox" class="hidden p-6 rounded-2xl bg-rose-950/40 border border-rose-500/40 space-y-3">
+                        <div class="flex items-center gap-2 text-rose-400 font-bold text-sm">
+                            <i class="fa-solid fa-circle-xmark text-lg"></i> Jawaban Belum Tepat! Pembahasan Langkah Benar:
+                        </div>
+                        <!-- Anti-Overflow Math Container -->
+                        <div id="quizExplanationText" class="math-container text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                            <!-- Detailed step solution rendered here -->
+                        </div>
+                        <button onclick="nextQuestion()" class="mt-4 px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-700 transition">
+                            Lanjut ke Soal Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: SERTIFIKAT DIGITAL REKAP EVALUASI (Hidden Initially) -->
+                <div id="quizCertificateStep" class="hidden py-8 space-y-6 text-center">
+                    <div class="p-6 sm:p-10 rounded-3xl bg-slate-900 border border-indigo-500/40 space-y-6 max-w-2xl mx-auto text-left relative overflow-hidden shadow-2xl">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                            <div>
+                                <h4 class="text-xs text-indigo-400 font-bold tracking-widest uppercase">SERTIFIKAT DIGITAL EVALUASI</h4>
+                                <h3 class="text-lg sm:text-xl font-black text-white">Statistika Matematika SMP</h3>
+                            </div>
+                            <div class="text-4xl">🎓</div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 text-xs sm:text-sm">
+                            <div>
+                                <span class="text-slate-400 block">Nama Siswa:</span>
+                                <span id="certName" class="font-extrabold text-white text-base"></span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block">Kelas:</span>
+                                <span id="certClass" class="font-extrabold text-indigo-400 text-base"></span>
+                            </div>
+                        </div>
+
+                        <div class="p-6 rounded-2xl bg-slate-950 text-center space-y-2 border border-slate-800">
+                            <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">SKOR AKHIR UJIAN</span>
+                            <div id="certScore" class="text-5xl font-black gradient-text">0 / 100</div>
+                            <div id="certStatus" class="inline-block px-4 py-1 rounded-full text-xs font-bold mt-2"></div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 text-center text-xs">
+                            <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30">
+                                <span class="text-slate-400 block">Jawaban Benar</span>
+                                <span id="certCorrect" class="text-lg font-bold text-emerald-400">0</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-rose-950/40 border border-rose-500/30">
+                                <span class="text-slate-400 block">Jawaban Salah</span>
+                                <span id="certWrong" class="text-lg font-bold text-rose-400">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-4">
+                        <button onclick="window.print()" class="px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-700 transition">
+                            <i class="fa-solid fa-print mr-2"></i> Cetak / Simpan Rekap
+                        </button>
+                        <button onclick="restartQuiz()" class="px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs uppercase tracking-wider transition shadow-lg">
+                            <i class="fa-solid fa-rotate-right mr-2"></i> Coba Kuis Lagi
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer py-12 text-center text-xs" style="color:#b3b3b3">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <div class="font-bold text-sm text-white">AUREON ACADEMY &copy; 2026</div>
+            <p>Platform Pembelajaran Digital Matematika SMP Kurikulum Merdeka &bull; Maskot Aureon &bull; The Golden Trials &bull; Battle Arena &bull; AUREON Rank System.</p>
+        </div>
+    </footer>
+
+
+    <div id="toasts" aria-live="polite"></div>
+    <div id="srch" class="srch off" role="dialog" aria-modal="true" aria-label="Cari materi">
+        <div class="srch-box">
+            <div class="srch-in"><i class="fa-solid fa-magnifying-glass" style="color:#b3b3b3"></i>
+                <input id="srchInput" type="search" placeholder="Cari sub-bab, rumus, atau istilah..." autocomplete="off" aria-label="Kata kunci pencarian"><kbd>Esc</kbd></div>
+            <div id="srchList" class="srch-list" role="listbox"></div>
+        </div>
+    </div>
+    <button id="fxBtn" type="button" aria-label="Buka lembar rumus" title="Lembar rumus">&fnof;x</button>
+    <aside id="fxDrawer" aria-label="Lembar rumus cepat">
+        <header><b>Lembar Rumus</b><button type="button" id="fxClose" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button></header>
+        <div id="fxBody"></div>
+    </aside>
+
+    <!-- PLAYER BAWAH (kontrol musik latar) -->
+    <div class="sp-player" role="region" aria-label="Pemutar musik latar">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="np-cover" style="background-image:url('assets/cover.jpg')"></div>
+            <div class="min-w-0">
+                <div class="text-sm font-bold truncate">everything u are</div>
+                <div class="text-xs truncate" style="color:#b3b3b3">Hindia &bull; <span id="bgmText">Putar musik</span></div>
+            </div>
+        </div>
+        <button id="bgmBtn" onclick="toggleBGM()" class="attention" aria-label="Putar / jeda musik">
+            <i id="bgmIcon" class="fa-solid fa-play"></i>
+        </button>
+        <div class="vol-box flex items-center justify-end gap-3">
+            <i class="fa-solid fa-volume-high text-sm" style="color:#b3b3b3"></i>
+            <input id="bgmVol" type="range" min="0" max="100" value="90" aria-label="Volume musik" oninput="setBgmVolume(this.value)">
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT =================
+         Urutan di bawah ini PENTING (file belakang memakai fungsi dari file depan).
+         Jangan ditukar & jangan diberi "defer". -->
+    <script src="js/core.js"></script>      <!-- konstelasi canvas + KaTeX -->
+    <script src="js/audio.js"></script>     <!-- efek suara + BGM -->
+    <script src="js/lessons.js"></script>   <!-- grafik, simulator, kuis -->
+    <script src="js/login.js"></script>     <!-- login -->
+    <script src="js/router.js"></script>    <!-- router halaman (membuat window.SP) -->
+    <script src="js/features.js"></script>  <!-- game, latihan, profil, pencarian, rumus -->
+    <script src="js/extras.js"></script>    <!-- flashcard, lencana, catatan, sertifikat -->
+    <script src="js/ui.js"></script>
+    <script src="js/transition.js"></script> <!-- transisi halaman -->
+    <script src="js/chat.js"></script>       <!-- asisten AI (butuh server.js) -->        <!-- layer antarmuka: rank, HUD, beranda, trials, lab -->
+</body>
+</html>
